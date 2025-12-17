@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>لعبة السلسلة الغذائية - تقويم تفاعلي</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+
+body {
+    font-family: 'Cairo', sans-serif;
+    text-align: center;
+    margin: 0;
+    padding: 0;
+    background: linear-gradient(to bottom, #FFFDE7, #FFE082);
+}
+
+h1 {
+    margin-top: 50px;
+    color: #FF5722;
+    font-size: 42px;
+    text-shadow: 2px 2px #FFA726;
+}
+
+.menu {
+    margin-top: 50px;
+    display: flex;
+    justify-content: center;
+    gap: 60px;
+    flex-wrap: wrap;
+}
+
+.menu button {
+    padding: 20px 50px;
+    font-size: 22px;
+    cursor: pointer;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    transition: transform 0.2s, background-color 0.3s;
+}
+
+.menu button:hover {
+    transform: scale(1.1);
+    background-color: #43A047;
+}
+
+#quiz {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 40px;
+}
+
+.question {
+    background: linear-gradient(135deg, #FFF59D, #FFC107);
+    padding: 20px 30px;
+    margin: 15px;
+    border-radius: 15px;
+    width: 70%;
+    font-size: 20px;
+    font-weight: bold;
+    color: #3E2723;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    text-align: left;
+}
+
+.options button {
+    display: block;
+    margin: 10px 0;
+    padding: 12px 20px;
+    font-size: 18px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.2s, background-color 0.3s;
+}
+
+.options button:hover {
+    transform: scale(1.05);
+    background-color: #FFD54F;
+}
+
+.feedback {
+    margin-top: 8px;
+    font-weight: bold;
+}
+
+.score {
+    margin-top: 30px;
+    font-size: 22px;
+    color: #FF5722;
+}
+
+footer {
+    margin-top: 60px;
+    font-size: 16px;
+    color: #555;
+}
+</style>
+</head>
+<body>
+
+<h1>مرحبًا بك في لعبة السلسلة الغذائية</h1>
+
+<div class="menu">
+    <button onclick="startGame()">اللعبة</button>
+    <button onclick="showQuiz()">التقويم</button>
+</div>
+
+<!-- التقويم -->
+<div id="quiz">
+</div>
+
+<div class="score" id="score"></div>
+
+<footer>تم تصميم هذه الصفحة لتعزيز التعلم التفاعلي بعد اللعبة.</footer>
+
+<script>
+// بيانات الأسئلة
+const questions = [
+    {
+        q: "1- أي من التالي يعتبر منتجًا في السلسلة الغذائية؟",
+        options: ["يربوع", "نبات", "صقر", "ثعبان"],
+        answer: 1
+    },
+    {
+        q: "2- ما الذي يحدث إذا اختفى المنتج الأساسي من البيئة؟",
+        options: ["يزداد عدد المستهلكين", "تقل الموارد الغذائية", "لا يتأثر شيء", "يزداد النبات"],
+        answer: 1
+    },
+    {
+        q: "3- أي حيوان يعتبر مستهلكًا ثانويًا؟",
+        options: ["سحلية", "نبات", "ثعبان", "أكل نبات فقط"],
+        answer: 2
+    },
+    {
+        q: "4- لماذا الشبكة الغذائية أكثر استقرارًا من السلسلة الغذائية؟",
+        options: ["لأنها تحتوي على عدة مسارات غذائية", "لأنها قصيرة", "لأن الحيوانات لا تموت", "لا تختلف عن السلسلة"],
+        answer: 0
+    },
+    {
+        q: "5- أي من التالي يظهر أثر اختفاء حيوان في الشبكة الغذائية؟",
+        options: ["تأثر كل الكائنات المرتبطة", "لا يحدث شيء", "يزيد النبات فقط", "تختفي الشمس"],
+        answer: 0
+    }
+];
+
+let score = 0;
+
+// عرض اللعبة
+function startGame() {
+    window.open('https://www.bbc.co.uk/bitesize/articles/z93vdxs', '_blank');
+}
+
+// عرض التقويم
+function showQuiz() {
+    const quizDiv = document.getElementById('quiz');
+    quizDiv.innerHTML = "";
+    score = 0;
+    questions.forEach((q, index) => {
+        const qDiv = document.createElement('div');
+        qDiv.className = 'question';
+        qDiv.innerHTML = `<div>${q.q}</div><div class="options"></div><div class="feedback" id="feedback${index}"></div>`;
+        const optionsDiv = qDiv.querySelector('.options');
+        q.options.forEach((opt, i) => {
+            const btn = document.createElement('button');
+            btn.textContent = opt;
+            btn.onclick = () => checkAnswer(index, i);
+            optionsDiv.appendChild(btn);
+        });
+        quizDiv.appendChild(qDiv);
+    });
+    quizDiv.style.display = 'flex';
+    document.getElementById('score').textContent = "";
+}
+
+// التحقق من الإجابة
+function checkAnswer(qIndex, optionIndex) {
+    const feedback = document.getElementById(`feedback${qIndex}`);
+    if(optionIndex === questions[qIndex].answer){
+        feedback.textContent = "✅ إجابة صحيحة!";
+        feedback.style.color = "green";
+        score += 1;
+    } else {
+        feedback.textContent = "❌ إجابة خاطئة!";
+        feedback.style.color = "red";
+    }
+    document.getElementById('score').textContent = `الدرجة الحالية: ${score} من ${questions.length}`;
+}
+
+</script>
+</body>
+</html>
